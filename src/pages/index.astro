@@ -1,0 +1,416 @@
+---
+import "../styles/global.css";
+import { existsSync, readdirSync } from "node:fs";
+import { extname, join, parse } from "node:path";
+
+const imageDir = join(process.cwd(), "public", "images", "amaro");
+const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
+
+const imageFiles = existsSync(imageDir)
+  ? readdirSync(imageDir)
+      .filter((file) => imageExtensions.has(extname(file).toLowerCase()))
+      .sort((a, b) => a.localeCompare(b))
+  : [];
+
+const toImage = (file: string) => {
+  const base = parse(file).name;
+  const label = base
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+  return {
+    src: `/images/amaro/${file}`,
+    file,
+    label,
+    lower: file.toLowerCase(),
+  };
+};
+
+const images = imageFiles.map(toImage);
+
+const includesAny = (value: string, terms: string[]) =>
+  terms.some((term) => value.includes(term));
+
+const heroTerms = [
+  "front",
+  "exterior",
+  "storefront",
+  "outside",
+  "interior",
+  "inside",
+  "dining",
+  "restaurant",
+  "room",
+  "bar",
+  "amaro",
+];
+const menuTerms = ["menu", "menus"];
+const dishTerms = [
+  "dish",
+  "food",
+  "pasta",
+  "pizza",
+  "plate",
+  "meal",
+  "main",
+  "starter",
+  "dessert",
+  "salad",
+  "bread",
+  "italian",
+];
+const drinkTerms = ["wine", "drink", "drinks", "cocktail", "bar", "glass"];
+
+const menuImage = images.find((image) => includesAny(image.lower, menuTerms));
+const heroImage =
+  images.find((image) => includesAny(image.lower, heroTerms) && image !== menuImage) ??
+  images.find((image) => image !== menuImage) ??
+  null;
+
+const dishImages = images
+  .filter((image) => image !== heroImage && image !== menuImage)
+  .filter((image) => includesAny(image.lower, dishTerms));
+
+const galleryImages = images
+  .filter((image) => image !== heroImage && image !== menuImage)
+  .filter(
+    (image) =>
+      includesAny(image.lower, drinkTerms) ||
+      !dishImages.some((dishImage) => dishImage.src === image.src),
+  )
+  .slice(0, 6);
+
+const featuredImages = (dishImages.length > 0 ? dishImages : galleryImages).slice(0, 6);
+
+const featureLabels = [
+  "Italian Classics",
+  "Fresh Pasta",
+  "Evening Specials",
+  "Desserts",
+  "Drinks",
+  "Sharing Plates",
+];
+
+const reviews = [
+  {
+    quote:
+      "A cosy room, generous plates and the kind of relaxed service that makes dinner feel easy.",
+    name: "Local diner",
+  },
+  {
+    quote:
+      "Perfect for an evening meal in town. Warm atmosphere, good portions and classic Italian comfort.",
+    name: "Blackpool visitor",
+  },
+  {
+    quote:
+      "Friendly, welcoming and full of character. Exactly the sort of neighbourhood restaurant we look for.",
+    name: "Weekend guest",
+  },
+];
+
+const mapHref =
+  "https://www.google.com/maps/search/?api=1&query=109%20Church%20St%2C%20Blackpool%20FY1%201HU%2C%20UK";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A concept website preview for Amaro, an Italian restaurant in Blackpool."
+    />
+    <title>Amaro | Concept Website Preview</title>
+  </head>
+  <body>
+    <div class="page-shell min-h-screen">
+      <header class="sticky top-0 z-40 border-b border-[#fff1d4]/10 bg-[#120d0b]/90 backdrop-blur">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <a href="#top" class="text-xl font-black text-[#fff5e2]">Amaro</a>
+          <div class="hidden items-center gap-6 text-sm font-bold text-[#f5dfbd] md:flex">
+            <a class="hover:text-[#d7ad67]" href="#menu">Menu</a>
+            <a class="hover:text-[#d7ad67]" href="#about">About</a>
+            <a class="hover:text-[#d7ad67]" href="#reviews">Reviews</a>
+            <a class="hover:text-[#d7ad67]" href="#visit">Visit</a>
+            <a class="hover:text-[#d7ad67]" href="#contact">Contact</a>
+          </div>
+          <a class="button-primary px-4 py-2 text-sm" href="tel:+441253283223">Call</a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_0.9fr] lg:px-8 lg:py-20">
+          <div>
+            <p class="eyebrow">Italian restaurant · Blackpool</p>
+            <h1 class="mt-4 max-w-3xl text-4xl font-black leading-tight text-[#fff5e2] sm:text-5xl lg:text-6xl">
+              A warm Italian evening in the heart of Blackpool.
+            </h1>
+            <p class="mt-5 max-w-2xl text-lg leading-8 text-[#ead6b9]">
+              Classic Italian plates, relaxed service and a cosy dining room just moments from Church Street.
+            </p>
+            <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+              <a class="button-primary" href="#menu">View Menu</a>
+              <a class="button-secondary" href="tel:+441253283223">Call to Book</a>
+            </div>
+            <div class="mt-8 grid max-w-xl grid-cols-3 gap-3 text-center text-[#fff5e2]">
+              <div class="dark-panel p-4">
+                <p class="text-2xl font-black">4.6</p>
+                <p class="mt-1 text-xs font-bold text-[#d7ad67]">Rating</p>
+              </div>
+              <div class="dark-panel p-4">
+                <p class="text-2xl font-black">505</p>
+                <p class="mt-1 text-xs font-bold text-[#d7ad67]">Reviews</p>
+              </div>
+              <div class="dark-panel p-4">
+                <p class="text-2xl font-black">5pm</p>
+                <p class="mt-1 text-xs font-bold text-[#d7ad67]">Opens</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative">
+            {
+              heroImage ? (
+                <figure class="relative aspect-[4/5] overflow-hidden rounded-lg border border-[#fff1d4]/14 shadow-2xl sm:aspect-[5/4] lg:aspect-[4/5]">
+                  <img
+                    src={heroImage.src}
+                    alt={`Amaro ${heroImage.label}`}
+                    class="h-full w-full object-cover"
+                    decoding="async"
+                  />
+                  <figcaption class="photo-gradient absolute inset-0 flex items-end p-6">
+                    <span class="max-w-xs text-sm font-bold text-[#fff5e2]">
+                      Concept preview using locally supplied Amaro imagery.
+                    </span>
+                  </figcaption>
+                </figure>
+              ) : (
+                <div class="dark-panel flex aspect-[4/5] flex-col justify-end overflow-hidden p-6 sm:aspect-[5/4] lg:aspect-[4/5]">
+                  <div class="gold-rule mb-6"></div>
+                  <p class="eyebrow">Image area</p>
+                  <p class="mt-3 text-3xl font-black text-[#fff5e2]">Local Amaro photography appears here.</p>
+                  <p class="mt-4 text-sm leading-6 text-[#ead6b9]">
+                    Add supplied images to public/images/amaro and rebuild to show the hero photo.
+                  </p>
+                </div>
+              )
+            }
+          </div>
+        </section>
+
+        <section id="menu" class="section-band">
+          <div class="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.9fr_1fr] lg:px-8">
+            <div class="cream-card overflow-hidden">
+              {
+                menuImage ? (
+                  <img
+                    src={menuImage.src}
+                    alt="Amaro menu preview"
+                    class="h-full min-h-[340px] w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <div class="flex min-h-[340px] flex-col justify-center p-8">
+                    <p class="eyebrow text-[#8b1f24]">Menu preview</p>
+                    <h2 class="mt-3 text-3xl font-black text-[#241715]">Menu image ready slot</h2>
+                    <p class="mt-4 leading-7 text-[#5d4741]">
+                      A locally supplied menu photograph can sit here without adding forms, scripts or third-party widgets.
+                    </p>
+                  </div>
+                )
+              }
+            </div>
+            <div class="flex flex-col justify-center">
+              <p class="eyebrow">Menu</p>
+              <h2 class="mt-3 max-w-xl text-3xl font-black text-[#fff5e2] sm:text-4xl">
+                Familiar Italian choices, easier to browse before dinner.
+              </h2>
+              <p class="mt-5 max-w-2xl text-lg leading-8 text-[#ead6b9]">
+                A simple mobile-friendly menu preview makes it easier for visitors to decide before they arrive.
+              </p>
+              <div class="mt-7 grid gap-3 sm:grid-cols-2">
+                <div class="dark-panel p-5">
+                  <p class="font-black text-[#fff5e2]">Services</p>
+                  <p class="mt-2 text-sm leading-6 text-[#ead6b9]">Dine-in and takeaway.</p>
+                </div>
+                <div class="dark-panel p-5">
+                  <p class="font-black text-[#fff5e2]">Typical spend</p>
+                  <p class="mt-2 text-sm leading-6 text-[#ead6b9]">£20–30 per person.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="about" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div class="grid gap-8 lg:grid-cols-[0.8fr_1fr]">
+            <div>
+              <p class="eyebrow">About</p>
+              <h2 class="mt-3 text-3xl font-black text-[#fff5e2] sm:text-4xl">
+                A local, family-owned feeling for evening Italian dining.
+              </h2>
+            </div>
+            <p class="text-lg leading-8 text-[#ead6b9]">
+              This concept site frames Amaro as a warm, independent Blackpool restaurant with direct calls,
+              a clear address, visible opening cue and a mobile-first menu experience for visitors planning dinner nearby.
+            </p>
+          </div>
+        </section>
+
+        <section class="section-band">
+          <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p class="eyebrow">Featured dishes</p>
+                <h2 class="mt-3 text-3xl font-black text-[#fff5e2] sm:text-4xl">Classic choices for the evening table.</h2>
+              </div>
+            </div>
+            {
+              featuredImages.length > 0 ? (
+                <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {featuredImages.map((image, index) => (
+                    <article class="cream-card overflow-hidden">
+                      <img
+                        src={image.src}
+                        alt={`Amaro ${featureLabels[index] ?? image.label}`}
+                        class="aspect-[4/3] w-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <div class="p-5">
+                        <h3 class="text-xl font-black">{featureLabels[index] ?? "Italian Classics"}</h3>
+                        <p class="mt-2 text-sm leading-6 text-[#5d4741]">
+                          A polished card gives each dish photo a clear place on mobile and desktop.
+                        </p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {featureLabels.slice(0, 6).map((label) => (
+                    <article class="dark-panel min-h-44 p-5">
+                      <p class="eyebrow">{label}</p>
+                      <p class="mt-4 text-sm leading-6 text-[#ead6b9]">
+                        Add a supplied dish photograph to public/images/amaro to activate this card.
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )
+            }
+          </div>
+        </section>
+
+        {
+          galleryImages.length > 0 && (
+            <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+              <p class="eyebrow">Gallery</p>
+              <h2 class="mt-3 text-3xl font-black text-[#fff5e2] sm:text-4xl">Warm details from the dining room.</h2>
+              <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {galleryImages.map((image) => (
+                  <figure class="relative aspect-[4/3] overflow-hidden rounded-lg border border-[#fff1d4]/14">
+                    <img
+                      src={image.src}
+                      alt={`Amaro ${image.label}`}
+                      class="h-full w-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <figcaption class="photo-gradient absolute inset-0 flex items-end p-4 text-sm font-bold text-[#fff5e2]">
+                      {image.label}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        <section id="reviews" class="section-band">
+          <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="grid gap-8 lg:grid-cols-[0.7fr_1fr]">
+              <div>
+                <p class="eyebrow">Reviews</p>
+                <h2 class="mt-3 text-3xl font-black text-[#fff5e2] sm:text-4xl">
+                  4.6 / 5 from 505 Google reviews
+                </h2>
+              </div>
+              <div class="grid gap-4">
+                {
+                  reviews.map((review) => (
+                    <article class="cream-card p-5">
+                      <p class="text-lg leading-8">“{review.quote}”</p>
+                      <p class="mt-4 text-sm font-black text-[#8b1f24]">{review.name}</p>
+                    </article>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="visit" class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div class="grid gap-8 lg:grid-cols-[1fr_0.8fr]">
+            <div class="dark-panel p-6 sm:p-8">
+              <p class="eyebrow">Visit</p>
+              <h2 class="mt-3 text-3xl font-black text-[#fff5e2] sm:text-4xl">Dinner near Church Street.</h2>
+              <p class="mt-5 text-lg leading-8 text-[#ead6b9]">
+                109 Church St, Blackpool FY1 1HU, UK
+              </p>
+              <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+                <a class="button-primary" href={mapHref} target="_blank" rel="noreferrer">Open in Google Maps</a>
+                <a class="button-secondary" href="tel:+441253283223">Call +44 1253 283223</a>
+              </div>
+            </div>
+            <div class="cream-card p-6 sm:p-8">
+              <p class="eyebrow text-[#8b1f24]">Quick details</p>
+              <dl class="mt-5 grid gap-4 text-[#241715]">
+                <div>
+                  <dt class="text-sm font-black text-[#8b1f24]">Price range</dt>
+                  <dd class="mt-1 text-lg font-bold">£20–30</dd>
+                </div>
+                <div>
+                  <dt class="text-sm font-black text-[#8b1f24]">Google Plus Code</dt>
+                  <dd class="mt-1 text-lg font-bold">RW9X+4W Blackpool, UK</dd>
+                </div>
+                <div>
+                  <dt class="text-sm font-black text-[#8b1f24]">Opening cue</dt>
+                  <dd class="mt-1 text-lg font-bold">Opens at 17:00</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" class="section-band">
+          <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="dark-panel p-6 sm:p-8">
+              <div class="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
+                <div>
+                  <p class="eyebrow">Contact</p>
+                  <h2 class="mt-3 text-3xl font-black text-[#fff5e2] sm:text-4xl">
+                    Make the next booking action obvious.
+                  </h2>
+                  <p class="mt-5 max-w-2xl text-lg leading-8 text-[#ead6b9]">
+                    Current public listing appears to be Facebook-based.
+                  </p>
+                </div>
+                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                  <a class="button-primary" href="tel:+441253283223">Call +44 1253 283223</a>
+                  <a class="button-secondary" href="#">Facebook</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="border-t border-[#fff1d4]/10 px-4 py-8 text-center text-sm font-bold text-[#d2baa0]">
+        Concept website preview — not affiliated with Amaro.
+      </footer>
+    </div>
+  </body>
+</html>
