@@ -27,6 +27,7 @@ const toImage = (file: string) => {
 };
 
 const images = imageFiles.map(toImage);
+const imageByFile = new Map(images.map((image) => [image.file, image]));
 
 const includesAny = (value: string, terms: string[]) =>
   terms.some((term) => value.includes(term));
@@ -60,15 +61,28 @@ const dishTerms = [
   "italian",
 ];
 const drinkTerms = ["wine", "drink", "drinks", "cocktail", "bar", "glass"];
+const infoTerms = ["hours", "opening"];
+const eventTerms = ["event", "celebration", "mothers"];
 
 const menuImage = images.find((image) => includesAny(image.lower, menuTerms));
+const infoImage =
+  imageByFile.get("info-christmas-opening-hours.jpg") ??
+  images.find((image) => includesAny(image.lower, infoTerms)) ??
+  null;
+const celebrationImage =
+  imageByFile.get("event-celebration.jpg") ??
+  images.find((image) => includesAny(image.lower, eventTerms)) ??
+  null;
 const heroImage =
   images.find((image) => includesAny(image.lower, heroTerms) && image !== menuImage) ??
+  imageByFile.get("drinks-orange-spritz.jpg") ??
+  images.find((image) => includesAny(image.lower, drinkTerms)) ??
+  celebrationImage ??
   images.find((image) => image !== menuImage) ??
   null;
 
 const dishImages = images
-  .filter((image) => image !== heroImage && image !== menuImage)
+  .filter((image) => image !== heroImage && image !== menuImage && image !== infoImage)
   .filter((image) => includesAny(image.lower, dishTerms));
 
 const galleryImages = images
@@ -81,8 +95,25 @@ const galleryImages = images
   .slice(0, 6);
 
 const featuredImages = (dishImages.length > 0 ? dishImages : galleryImages).slice(0, 6);
+const menuPreviewImages = menuImage ? [] : featuredImages.slice(0, 4);
+const contactImage = celebrationImage ?? galleryImages[0] ?? null;
+const featuredImageSrcs = new Set(featuredImages.map((image) => image.src));
+const displayGalleryImages = [
+  ...galleryImages,
+  ...dishImages.filter((image) => !featuredImageSrcs.has(image.src)),
+].slice(0, 6);
 
-const featureLabels = [
+const featureLabelByFile = new Map([
+  ["dish-parfait-di-pollo.jpg", "Parfait Di Pollo"],
+  ["dish-fresh-pasta.jpg", "Fresh Pasta"],
+  ["dish-pizza.jpg", "Pizza Classics"],
+  ["dish-calamari.jpg", "Crisp Calamari"],
+  ["dish-creamy-chicken.jpg", "Creamy Specials"],
+  ["dish-starter-dip.jpg", "Starters & Dips"],
+  ["dish-tomato-soup.jpg", "Italian Soup"],
+]);
+
+const fallbackFeatureLabels = [
   "Italian Classics",
   "Fresh Pasta",
   "Evening Specials",
@@ -90,6 +121,14 @@ const featureLabels = [
   "Drinks",
   "Sharing Plates",
 ];
+
+const featureCards = featuredImages.map((image, index) => ({
+  image,
+  label:
+    featureLabelByFile.get(image.file) ??
+    fallbackFeatureLabels[index] ??
+    "Italian Classics",
+}));
 
 const reviews = [
   {
@@ -142,7 +181,7 @@ const mapHref =
       <main id="top">
         <section class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_0.9fr] lg:px-8 lg:py-20">
           <div>
-            <p class="eyebrow">Italian restaurant · Blackpool</p>
+            <p class="eyebrow">Italian restaurant - Blackpool</p>
             <h1 class="mt-4 max-w-3xl text-4xl font-black leading-tight text-[#fff5e2] sm:text-5xl lg:text-6xl">
               A warm Italian evening in the heart of Blackpool.
             </h1>
@@ -211,6 +250,18 @@ const mapHref =
                     loading="lazy"
                     decoding="async"
                   />
+                ) : menuPreviewImages.length > 0 ? (
+                  <div class="grid min-h-[340px] grid-cols-2 gap-2 bg-[#241715] p-2">
+                    {menuPreviewImages.map((image) => (
+                      <img
+                        src={image.src}
+                        alt={`Amaro menu preview dish - ${image.label}`}
+                        class="h-full min-h-40 w-full rounded-md object-cover"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ))}
+                  </div>
                 ) : (
                   <div class="flex min-h-[340px] flex-col justify-center p-8">
                     <p class="eyebrow text-[#8b1f24]">Menu preview</p>
@@ -237,7 +288,7 @@ const mapHref =
                 </div>
                 <div class="dark-panel p-5">
                   <p class="font-black text-[#fff5e2]">Typical spend</p>
-                  <p class="mt-2 text-sm leading-6 text-[#ead6b9]">£20–30 per person.</p>
+                  <p class="mt-2 text-sm leading-6 text-[#ead6b9]">&pound;20-30 per person.</p>
                 </div>
               </div>
             </div>
@@ -268,21 +319,21 @@ const mapHref =
               </div>
             </div>
             {
-              featuredImages.length > 0 ? (
+              featureCards.length > 0 ? (
                 <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {featuredImages.map((image, index) => (
+                  {featureCards.map(({ image, label }) => (
                     <article class="cream-card overflow-hidden">
                       <img
                         src={image.src}
-                        alt={`Amaro ${featureLabels[index] ?? image.label}`}
+                        alt={`Amaro ${label}`}
                         class="aspect-[4/3] w-full object-cover"
                         loading="lazy"
                         decoding="async"
                       />
                       <div class="p-5">
-                        <h3 class="text-xl font-black">{featureLabels[index] ?? "Italian Classics"}</h3>
+                        <h3 class="text-xl font-black">{label}</h3>
                         <p class="mt-2 text-sm leading-6 text-[#5d4741]">
-                          A polished card gives each dish photo a clear place on mobile and desktop.
+                          Locally supplied food photography presented in a clear mobile-friendly card.
                         </p>
                       </div>
                     </article>
@@ -290,7 +341,7 @@ const mapHref =
                 </div>
               ) : (
                 <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {featureLabels.slice(0, 6).map((label) => (
+                  {fallbackFeatureLabels.slice(0, 6).map((label) => (
                     <article class="dark-panel min-h-44 p-5">
                       <p class="eyebrow">{label}</p>
                       <p class="mt-4 text-sm leading-6 text-[#ead6b9]">
@@ -305,12 +356,12 @@ const mapHref =
         </section>
 
         {
-          galleryImages.length > 0 && (
+          displayGalleryImages.length > 0 && (
             <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
               <p class="eyebrow">Gallery</p>
               <h2 class="mt-3 text-3xl font-black text-[#fff5e2] sm:text-4xl">Warm details from the dining room.</h2>
               <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {galleryImages.map((image) => (
+                {displayGalleryImages.map((image) => (
                   <figure class="relative aspect-[4/3] overflow-hidden rounded-lg border border-[#fff1d4]/14">
                     <img
                       src={image.src}
@@ -342,7 +393,7 @@ const mapHref =
                 {
                   reviews.map((review) => (
                     <article class="cream-card p-5">
-                      <p class="text-lg leading-8">“{review.quote}”</p>
+                      <p class="text-lg leading-8">"{review.quote}"</p>
                       <p class="mt-4 text-sm font-black text-[#8b1f24]">{review.name}</p>
                     </article>
                   ))
@@ -365,12 +416,24 @@ const mapHref =
                 <a class="button-secondary" href="tel:+441253283223">Call +44 1253 283223</a>
               </div>
             </div>
-            <div class="cream-card p-6 sm:p-8">
-              <p class="eyebrow text-[#8b1f24]">Quick details</p>
-              <dl class="mt-5 grid gap-4 text-[#241715]">
+            <div class="cream-card overflow-hidden">
+              {
+                infoImage && (
+                  <img
+                    src={infoImage.src}
+                    alt="Amaro opening hours information"
+                    class="aspect-[4/3] w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )
+              }
+              <div class="p-6 sm:p-8">
+                <p class="eyebrow text-[#8b1f24]">Quick details</p>
+                <dl class="mt-5 grid gap-4 text-[#241715]">
                 <div>
                   <dt class="text-sm font-black text-[#8b1f24]">Price range</dt>
-                  <dd class="mt-1 text-lg font-bold">£20–30</dd>
+                  <dd class="mt-1 text-lg font-bold">&pound;20-30</dd>
                 </div>
                 <div>
                   <dt class="text-sm font-black text-[#8b1f24]">Google Plus Code</dt>
@@ -380,7 +443,8 @@ const mapHref =
                   <dt class="text-sm font-black text-[#8b1f24]">Opening cue</dt>
                   <dd class="mt-1 text-lg font-bold">Opens at 17:00</dd>
                 </div>
-              </dl>
+                </dl>
+              </div>
             </div>
           </div>
         </section>
@@ -398,9 +462,27 @@ const mapHref =
                     Current public listing appears to be Facebook-based.
                   </p>
                 </div>
-                <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
-                  <a class="button-primary" href="tel:+441253283223">Call +44 1253 283223</a>
-                  <a class="button-secondary" href="#">Facebook</a>
+                <div class="grid gap-4">
+                  {
+                    contactImage && (
+                      <figure class="relative aspect-[4/3] overflow-hidden rounded-lg border border-[#fff1d4]/14">
+                        <img
+                          src={contactImage.src}
+                          alt="Amaro celebration booking visual"
+                          class="h-full w-full object-cover"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <figcaption class="photo-gradient absolute inset-0 flex items-end p-4 text-sm font-bold text-[#fff5e2]">
+                          Private meals and celebrations
+                        </figcaption>
+                      </figure>
+                    )
+                  }
+                  <div class="flex flex-col gap-3 sm:flex-row lg:flex-col">
+                    <a class="button-primary" href="tel:+441253283223">Call +44 1253 283223</a>
+                    <a class="button-secondary" href="#">Facebook</a>
+                  </div>
                 </div>
               </div>
             </div>
